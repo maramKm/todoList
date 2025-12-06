@@ -1,0 +1,59 @@
+<div class="calendar-container">
+    <div class="calendar-header">
+        <div class="calendar-nav">
+            <button (click)="previousPeriod()" class="nav-btn">‹</button>
+            <h2 class="period-label">{{ currentPeriodLabel }}</h2>
+            <button (click)="nextPeriod()" class="nav-btn">›</button>
+            <button (click)="goToToday()" class="today-btn">Today</button>
+        </div>
+
+        <div class="view-controls">
+            <button [class.active]="viewMode === 'day'" (click)="setViewMode('day')" class="view-btn">
+                Day
+            </button>
+            <button [class.active]="viewMode === 'week'" (click)="setViewMode('week')" class="view-btn">
+                Week
+            </button>
+            <button [class.active]="viewMode === 'month'" (click)="setViewMode('month')" class="view-btn">
+                Month
+            </button>
+        </div>
+    </div>
+
+    <div class="calendar-grid" [class]="viewMode">
+        <!-- Week day headers -->
+        <div *ngIf="viewMode === 'month' || viewMode === 'week'" class="weekday-headers">
+            <div *ngFor="let day of weekDays" class="weekday-header">{{ day }}</div>
+        </div>
+
+        <!-- Calendar days -->
+        <div class="calendar-days">
+            <div *ngFor="let calDay of calendarDays" class="calendar-day" [class.other-month]="!calDay.isCurrentMonth"
+                [class.today]="calDay.isToday" cdkDropList [cdkDropListData]="calDay.todos"
+                (cdkDropListDropped)="onTodoDrop($event, calDay.date)">
+
+                <div class="day-header">
+                    <span class="day-number">{{ calDay.date.getDate() }}</span>
+                    <span *ngIf="viewMode === 'day'" class="day-name">
+                        {{ calDay.date.toLocaleDateString('en-US', { weekday: 'long' }) }}
+                    </span>
+                </div>
+
+                <div class="day-todos">
+                    <div *ngFor="let todo of calDay.todos" class="calendar-todo" [class.completed]="todo.completed"
+                        [class]="getPriorityClass(todo.priority)" cdkDrag [cdkDragData]="todo">
+                        <div class="todo-drag-placeholder" *cdkDragPlaceholder></div>
+                        <div class="todo-content">
+                            <span class="todo-title">{{ todo.title }}</span>
+                            <span class="todo-category">{{ todo.category }}</span>
+                        </div>
+                    </div>
+
+                    <div *ngIf="calDay.todos.length === 0" class="no-todos">
+                        <span class="drop-hint">Drop tasks here</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

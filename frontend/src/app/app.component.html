@@ -1,0 +1,102 @@
+<div class="container">
+  <header>
+    <div class="header-content">
+      <div class="header-left">
+        <h1>My Tasks</h1>
+        <p>{{ todos.length }} tasks remaining</p>
+      </div>
+      <div class="header-right">
+        <div class="view-toggle">
+          <button [class.active]="viewMode === 'list'" (click)="setViewMode('list')" class="toggle-btn">
+            📋 List
+          </button>
+          <button [class.active]="viewMode === 'calendar'" (click)="setViewMode('calendar')" class="toggle-btn">
+            📅 Calendar
+          </button>
+        </div>
+        <div class="user-info">
+          <span class="username">👤 {{ currentUser }}</span>
+          <button (click)="logout()" class="logout-btn">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- List View -->
+  <div *ngIf="viewMode === 'list'">
+    <div class="add-task" [class.loading]="isAddingTask">
+      <div class="task-inputs">
+        <input type="text" [(ngModel)]="newTodoTitle" (keyup.enter)="addTodo()" placeholder="What needs to be done?"
+          class="title-input" [disabled]="isAddingTask" #titleInput>
+
+        <textarea [(ngModel)]="newTodoDescription" placeholder="Add description (optional)" rows="2"
+          class="description-input" [disabled]="isAddingTask"></textarea>
+      </div>
+
+      <div class="task-options">
+        <select [(ngModel)]="newTodoCategory" [disabled]="isAddingTask">
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+
+        <select [(ngModel)]="newTodoPriority" [disabled]="isAddingTask">
+          <option *ngFor="let prio of priorities" [value]="prio">{{ prio }}</option>
+        </select>
+
+        <button (click)="addTodo()" [disabled]="isAddingTask" class="add-btn">
+          <span *ngIf="!isAddingTask">+</span>
+          <span *ngIf="isAddingTask" class="spinner">⟳</span>
+        </button>
+      </div>
+
+      <div *ngIf="addTaskError" class="error-banner">
+        ⚠️ {{ addTaskError }}
+      </div>
+    </div>
+
+    <div class="filters">
+      <button [class.active]="filter === 'all'" (click)="setFilter('all')">All</button>
+      <button [class.active]="filter === 'active'" (click)="setFilter('active')">Active</button>
+      <button [class.active]="filter === 'completed'" (click)="setFilter('completed')">Completed</button>
+    </div>
+
+    <div class="task-list">
+      <div *ngFor="let todo of filteredTodos" class="task-item" [class.completed]="todo.completed"
+        (click)="openTaskDetails(todo)">
+        <div class="checkbox" (click)="$event.stopPropagation(); toggleTodo(todo)">
+          <div class="check-mark" *ngIf="todo.completed">✓</div>
+        </div>
+
+        <div class="task-content" *ngIf="editingId !== todo.id">
+          <span class="task-text">{{ todo.title }}</span>
+
+          <div class="tags">
+            <span class="tag category">{{ todo.category }}</span>
+            <span class="tag priority" [class]="todo.priority?.toLowerCase()">{{ todo.priority }}</span>
+          </div>
+
+
+        </div>
+
+        <input *ngIf="editingId === todo.id" type="text" class="edit-input" [(ngModel)]="editTitle"
+          (blur)="saveEdit(todo)" (keyup.enter)="saveEdit(todo)" (keyup.escape)="cancelEdit()" autoFocus>
+
+        <button class="edit-btn" (click)="$event.stopPropagation(); startEdit(todo)">✎</button>
+        <button class="delete-btn" (click)="$event.stopPropagation(); deleteTodo(todo.id)">×</button>
+      </div>
+
+      <div *ngIf="filteredTodos.length === 0" class="empty-state">
+        <p *ngIf="filter === 'all'">No tasks yet. Add one above!</p>
+        <p *ngIf="filter === 'active'">No active tasks.</p>
+        <p *ngIf="filter === 'completed'">No completed tasks.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar View -->
+  <app-calendar *ngIf="viewMode === 'calendar'" [todos]="todos" (todoUpdated)="onCalendarTodoUpdate($event)">
+  </app-calendar>
+
+  <!-- Task Sidebar -->
+  <app-task-sidebar [task]="selectedTask" (close)="closeSidebar()" (delete)="onSidebarDelete($event)">
+  </app-task-sidebar>
+</div>
